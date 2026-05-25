@@ -65,6 +65,7 @@ import MarkerSerializer from './internals/MarkerSerializer.js';
 import UnspecifiedNullSerializer from './internals/UnspecifiedNullSerializer.js';
 import EnumSerializer from './internals/EnumSerializer.js';
 import StubSerializer from './internals/StubSerializer.js';
+import CompositePDTSerializer from './internals/CompositePDTSerializer.js';
 import NumberSerializationStrategy from './internals/NumberSerializationStrategy.js';
 import AnySerializer from './internals/AnySerializer.js';
 import GraphBinaryReader from './internals/GraphBinaryReader.js';
@@ -103,12 +104,14 @@ function createIoc(anySerializerOptions) {
   ioc.markerSerializer = new MarkerSerializer(ioc);
   ioc.unspecifiedNullSerializer = new UnspecifiedNullSerializer(ioc);
   ioc.enumSerializer = new EnumSerializer(ioc);
+  ioc.compositePDTSerializer = new CompositePDTSerializer(ioc);
 
   // Register stub serializers for unimplemented v4 types
   new StubSerializer(ioc, ioc.DataType.TREE, 'Tree');
   new StubSerializer(ioc, ioc.DataType.GRAPH, 'Graph');
-  new StubSerializer(ioc, ioc.DataType.COMPOSITEPDT, 'CompositePDT');
   new StubSerializer(ioc, ioc.DataType.PRIMITIVEPDT, 'PrimitivePDT');
+
+  ioc.pdtRegistry = null;
 
   ioc.numberSerializationStrategy = new NumberSerializationStrategy(ioc);
   ioc.anySerializer = new AnySerializer(ioc, anySerializerOptions);
@@ -171,6 +174,7 @@ export const {
   markerSerializer,
   unspecifiedNullSerializer,
   enumSerializer,
+  compositePDTSerializer,
   numberSerializationStrategy,
   anySerializer,
   graphBinaryReader,

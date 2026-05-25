@@ -39,7 +39,7 @@ export abstract class RemoteConnection {
    */
   constructor(
     public url: string,
-    protected readonly options: RemoteConnectionOptions = {},
+    public readonly options: RemoteConnectionOptions = {},
   ) {}
 
   /**
