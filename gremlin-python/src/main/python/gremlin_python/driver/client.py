@@ -36,7 +36,6 @@ except ImportError:
 __author__ = 'David M. Brown (davebshow@gmail.com), Lyndon Bauto (lyndonb@bitquilltech.com)'
 
 
-# TODO: remove session, update connection pooling, etc.
 class Client:
 
     def __init__(self, url, traversal_source, pool_size=None, max_workers=None,
@@ -110,6 +109,16 @@ class Client:
             conn.close()
         self._executor.shutdown()
         self._closed = True
+
+    def transact(self):
+        """Creates a new Transaction for executing operations within an explicit transaction.
+
+        Transactions are short-lived and single-use. After commit or rollback,
+        create a new Transaction for the next unit of work. The traversal source
+        (g alias) is inherited from this Client.
+        """
+        from gremlin_python.driver.transaction import Transaction
+        return Transaction(self)
 
     def _get_connection(self):
         return connection.Connection(

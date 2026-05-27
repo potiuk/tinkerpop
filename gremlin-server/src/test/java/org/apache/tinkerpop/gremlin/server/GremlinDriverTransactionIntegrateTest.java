@@ -249,31 +249,31 @@ public class GremlinDriverTransactionIntegrateTest extends AbstractGremlinServer
     }
 
     @Test
-    public void shouldCommitOnCloseByDefault() throws Exception {
+    public void shouldRollbackOnCloseByDefault() throws Exception {
         final RemoteTransaction tx1 = cluster.transact(GTX);
         tx1.begin();
         tx1.submit("g.addV('person').property('name','close_test')");
-        // close() should trigger default COMMIT behavior
-        tx1.close();
-        assertFalse(tx1.isOpen());
-
-        final RemoteTransaction tx2 = cluster.transact(GTX);
-        tx2.begin();
-        assertEquals(1L, tx2.submit("g.V().hasLabel('person').count()").one().getLong());
-    }
-
-    @Test
-    public void shouldRollbackOnCloseWhenConfigured() throws Exception {
-        final RemoteTransaction tx1 = cluster.transact(GTX);
-        tx1.onClose(Transaction.CLOSE_BEHAVIOR.ROLLBACK);
-        tx1.begin();
-        tx1.submit("g.addV('person').property('name','rollback_close_test')");
+        // close() should trigger default ROLLBACK behavior
         tx1.close();
         assertFalse(tx1.isOpen());
 
         final RemoteTransaction tx2 = cluster.transact(GTX);
         tx2.begin();
         assertEquals(0L, tx2.submit("g.V().hasLabel('person').count()").one().getLong());
+    }
+
+    @Test
+    public void shouldCommitOnCloseWhenConfigured() throws Exception {
+        final RemoteTransaction tx1 = cluster.transact(GTX);
+        tx1.onClose(Transaction.CLOSE_BEHAVIOR.COMMIT);
+        tx1.begin();
+        tx1.submit("g.addV('person').property('name','commit_close_test')");
+        tx1.close();
+        assertFalse(tx1.isOpen());
+
+        final RemoteTransaction tx2 = cluster.transact(GTX);
+        tx2.begin();
+        assertEquals(1L, tx2.submit("g.V().hasLabel('person').count()").one().getLong());
     }
 
     @Test

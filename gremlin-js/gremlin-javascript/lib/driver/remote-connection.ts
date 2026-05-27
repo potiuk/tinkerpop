@@ -62,19 +62,7 @@ export abstract class RemoteConnection {
   abstract submit(gremlinLang: GremlinLang): Promise<RemoteTraversal>;
 
   /**
-   * Submits a commit operation to the server and closes the connection.
-   * @returns {Promise}
-   */
-  abstract commit(): Promise<void>;
-
-  /**
-   * Submits a rollback operation to the server and closes the connection.
-   * @returns {Promise}
-   */
-  abstract rollback(): Promise<void>;
-
-  /**
-   * Closes the connection where open transactions will close according to the features of the graph provider.
+   * Closes the connection and releases any associated resources.
    * @returns {Promise}
    */
   abstract close(): Promise<void>;

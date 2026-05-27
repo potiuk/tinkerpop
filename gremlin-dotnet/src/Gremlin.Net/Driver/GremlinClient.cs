@@ -117,6 +117,18 @@ namespace Gremlin.Net.Driver
                 .ConfigureAwait(false);
         }
 
+        /// <summary>
+        ///     Creates a new <see cref="RemoteTransaction"/> for executing operations within an explicit
+        ///     server-side transaction. Transactions are short-lived and single-use: after commit
+        ///     or rollback, create a new RemoteTransaction for the next unit of work.
+        /// </summary>
+        /// <param name="traversalSource">The traversal source alias (e.g. "g" or "gtx").</param>
+        /// <returns>A new <see cref="RemoteTransaction"/>.</returns>
+        public RemoteTransaction Transact(string traversalSource)
+        {
+            return new RemoteTransaction(this, traversalSource);
+        }
+
         #region IDisposable Support
 
         private bool _disposed;

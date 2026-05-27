@@ -19,6 +19,7 @@
 
 import Connection, { ConnectionOptions } from './connection.js';
 import {RequestMessage} from "./request-message.js";
+import { Transaction } from '../process/transaction.js';
 
 export type RequestOptions = {
   bindings?: any;
@@ -30,6 +31,7 @@ export type RequestOptions = {
   materializeProperties?: string;
   bulkResults?: boolean;
   params?: Record<string, any>;
+  transactionId?: string;
 };
 
 export type ClientOptions = ConnectionOptions & RequestOptions & { processor?: string };
@@ -46,8 +48,8 @@ export default class Client {
    * @param {ClientOptions} [options] The connection options.
    */
   constructor(
-    url: string,
-    private readonly options: ClientOptions = {},
+    readonly url: string,
+    readonly options: ClientOptions = {},
   ) {
     this._connection = new Connection(url, options);
   }
@@ -122,6 +124,9 @@ export default class Client {
     if (requestOptions?.bulkResults) {
       requestBuilder.addBulkResults(requestOptions.bulkResults);
     }
+    if (requestOptions?.transactionId) {
+      requestBuilder.addField('transactionId', requestOptions.transactionId);
+    }
 
     return requestBuilder.create();
   }
@@ -132,6 +137,17 @@ export default class Client {
    */
   close(): Promise<void> {
     return this._connection.close();
+  }
+
+  /**
+   * Creates a new Transaction for executing operations within an explicit transaction.
+   * Transactions are short-lived and single-use. After commit or rollback,
+   * create a new Transaction for the next unit of work.
+   * The traversal source (g alias) is inherited from this Client.
+   * @returns {Transaction}
+   */
+  transact(): Transaction {
+    return new Transaction(this);
   }
 
   /**
